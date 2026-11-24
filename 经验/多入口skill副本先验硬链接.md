@@ -12,7 +12,7 @@ status: verified
 # 多入口 skill 副本先验硬链接
 
 ## 症状
-- `C:\Users\Administrator\.cc-switch\skills`、`C:\Users\Administrator\.zcode\skills`、`D:\Desktop\cc\.claude\skills` 三处 project-kickoff 内容一致——但一度不确定是「硬链接同步」还是「三份独立副本」。
+- `C:\Users\Administrator\.cc-switch\skills`、`C:\Users\Administrator\.zcode\skills`（junction → `D:\Deepseek harness\.dsh\skills`）。三处入口（cc-switch / zcode / dsh）共用同一技能仓库；`D:\Desktop\cc\.claude\skills` 已随 Claude 卸载删除（2026-11-23）。
 
 ## 根因
 - 多入口工具链（cc-switch / zcode / cc）各自指向同一技能仓库，装法可能是 `ln`（硬链接）也可能是 `cp`（复制）。复制出来的副本会随单点编辑漂移：用户以为改了全局，实际只改了一处。

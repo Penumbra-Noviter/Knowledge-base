@@ -19,7 +19,7 @@ status: active
 - SKILL.md frontmatter：`description` ≤1024 字符（硬限，超限整个 skill 被丢弃）；触发文案控制在 ~250 字符可见窗口内，完整触发词/路由/命令细节放 `when_to_use`（[[SKILL.md frontmatter 的 250 与 1024 规则]]）
 - 扩展键有效：`version` / `user-invocable` / `disable-model-invocation` / `argument-hint` / `allowed-tools` / `compatibility`——zcode-guide 文档集合不完整，以实证为准，不因文档未收录而删除
 - 校验闸门：`~/.zcode/tools/validate_skills.py` + `/finesse` 命令（[[高频升级资源配自动闸门]]）
-- 多入口 skill 副本为**硬链接**：`.cc-switch/skills`、`.zcode/skills`、`D:\Desktop\cc\.claude\skills` 三处同一 inode（2026-08-10 验证 58828270132689331），编辑单点即可；每次编辑前 `ls -li` 复查 inode 仍相同（防重装变复制）（[[多入口skill副本先验硬链接]]）
+- 多入口 skill 副本 = **同一技能库**：`C:\Users\Administrator\.zcode\skills` 是 junction → `D:\Deepseek harness\.dsh\skills`（个人技能库 git 仓库；`D:\Desktop\cc\.claude\skills` 已随 Claude 卸载删除，2026-11-23）——编辑该实体目录即全局生效；`ls -li` 复查 inode 仍可防重装变复制（[[多入口skill副本先验硬链接]]）
 - 修订日志独立 `REVISIONS.md` 不入 SKILL.md 正文（防 skill 文档膨胀；2026-08-10 明确）
 
 - kuku（new-api 中继）provider 固定 `kind: openai-compatible` + baseURL 带 `/v1`：图像只认 OpenAI 格式（`image_url`），anthropic 格式图像块被中继丢弃致模型编造画面；baseURL 缺 `/v1` 会打到 Web 面板 HTML 成空流。改 `v2/config.json` 后重启才生效（[[子智能体看图编造画面先查provider序列化兼容性]]）

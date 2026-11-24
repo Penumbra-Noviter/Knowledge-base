@@ -48,7 +48,7 @@ status: active
 
 ## 稳定模式（td-consume-4 批次，2026-08-27）
 
-- **GUI 工单覆盖率口径怪癖**：Windows + pytest-cov + 假 PySide6 sys.modules 懒加载下，`--cov=src/ctrl/gui/X.py`（路径口径）报「module never imported / No data / 0%」；须用**模块名口径** `--cov=ctrl.gui.X`（同一文件）才正常采集。GUI 单工单测试一律用 `-o addopts="--cov=ctrl.gui.<模块> --cov-report=term-missing --cov-fail-under=90"`（覆盖 pytest.ini 默认全仓口径，避免稀释）
+- **覆盖率口径：src-layout 一律用模块名（非 GUI 特例，2026-11-19 实证通用形态）**：pytest.ini `pythonpath=src` 下 `--cov=<src 相对路径>`（如 `--cov=src/ctrl/core/display_icc.py`）报 module-not-imported / No data → 覆盖 0% 门禁假失败（54 测试本身全过）；目录口径 `--cov=src/ctrl/core` 会把兄弟模块计入（9.66% exit 1）不可用；**须用模块名 `--cov=ctrl.core.<模块>`** 才正确采集本文件。GUI 场景的假 PySide6 sys.modules 懒加载怪癖（2026-08-27 记录）是同一根因的特例。单工单测试一律 `-o addopts="--cov=ctrl.<模块> --cov-report=term-missing --cov-fail-under=90"`；全量 `--cov=src/ctrl`（目录形式）为仓库默认口径，仅期末主会话执行。经验详见《src-layout下coverage路径口径失效须用模块名》
 - **QtNetwork 可先于 QApplication 构造（F1 实证）**：`single_instance.acquire()` 在 create_app（建 QApplication）前构造 QLocalServer/QLocalSocket **不崩溃**——真机冒烟验证首实例稳定存活、二次实例正确检测并 exit 0；listen 失败走防御路径（中文警告），互斥体独占语义保持
 - **GUI 导航单一信号**：`MainWindow` 导航只连 `currentItemChanged`（承载点击/键盘/程序化选中），不再连 `itemClicked`——一次选中仅一次 `show_tool_page`；通用页切页从不 delete 旧页（孤儿化 + QThread 销毁风险，TD-44 pre-existing）
 - **display 刷新 Seam**：托盘/外部切换 ICC 后经 `MainWindow.refresh_display_page()` 公共方法刷新 display 页，不再 `getattr` 触 `_display_page`/`_refresh_profiles` 私有成员（TD-41）
@@ -81,6 +81,7 @@ status: active
 
 ## 变更记录
 
+- 2026-11-19（icc-mntr-filter 批次，project-kickoff 全自动档）：cov 口径经验从「GUI 特例」升级为「src-layout 通用形态」（T-195 实证 `--cov=src/...` 在非 GUI 模块同样假失败）；新经验《src-layout下coverage路径口径失效须用模块名》
 - 2026-10-24（arch-review-20261024 批次，/improve-codebase-architecture → 5 候选落地）：C2 提权判定归位 / C1 删 build_cli_tokens 转发（环消除）/ C3 DWM 量化收归 binding / C4 DisplayPage 动作族收口 A 层 / C5 cli HOLD_OPEN helper；4 工单（T-130~133）+ 收尾票；全量 1229→1227 passed / 99.08%；四轴直做通过（0 阻断）；Neat 清场 4 分支 + 4 worktree + scratch
   - 本批最有价值发现：**架构评审的「复核关闭前提」会随代码演进失效**——C1 的 TD-66/78 关闭理由（「runner 与 GUI 双入口共用 build_cli_tokens」）因 T-061/T-067 后消费面已变而过期；C4 的 TD-62 关闭前提（状态模型在页面）被 ADR-025 抽走。走查时对「第 2 次建议」必须核对关闭前提是否仍成立，否则会重复关闭真实摩擦
 

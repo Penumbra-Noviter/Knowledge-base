@@ -24,7 +24,7 @@ agents_md_feedback: 印证 §三.2「确认即保护」——处置中旧真身�
 ## 根因
 
 - ZCode（Electron/node 壳）在会话启动时通过
-  `~/.zcode/skills`（junction → `D:\Desktop\cc\.claude\skills`）解析
+  `~/.zcode/skills`（junction → `D:\Deepseek harness\.dsh\skills`）解析
   `project-kickoff` 的 **SYMLINKD**（→ `.cc-switch\skills\project-kickoff` 物理目录），
   对**物理目标目录**建立了目录句柄（watch/枚举用，handle 类型 File 54/58），会话存活期间不释放。
 - handle.exe 实证持有者：`ZCode.exe`（3 实例：20012/32228/31036）、`node.exe`、`cmd.exe`、多个 `python.exe`（MCP 子进程）。

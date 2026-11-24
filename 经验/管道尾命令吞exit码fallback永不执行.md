@@ -23,7 +23,7 @@ Bash 管道 `a | b || c` 的退出码是**管道最后一个命令 b（tail）**
 
 ## 代价
 - 3 次无效重试（每次 ~2-4s 超时 + 排查）
-- 代理 key 定位额外耗时（git config 无 http.proxy，最终在 `D:\Desktop\cc\git\.gitconfig` 的 `http.https://github.com.proxy` 找到——按域配置的 proxy 用 `git config --get http.proxy` 查不到，需 `--get http.https://github.com.proxy` 或 `--list --show-origin | grep -i proxy`）
+- 代理 key 定位额外耗时（git config 无 http.proxy，最终在全局 gitconfig 的 `http.https://github.com.proxy` 找到——按域配置的 proxy 用 `git config --get http.proxy` 查不到，需 `--get http.https://github.com.proxy` 或 `--list --show-origin | grep -i proxy`。注：全局 gitconfig 现已迁至 `D:\Deepseek harness\.dsh\gitconfig`，2026-11-23 起由 `GIT_CONFIG_GLOBAL` 环境变量指向）
 
 ## 教训
 需要 fallback 时，**把管道去掉**或**显式捕获原命令退出码**——正确形态：
