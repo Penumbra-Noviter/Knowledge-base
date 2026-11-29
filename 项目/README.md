@@ -24,6 +24,7 @@ date: 2026-08-06
 | 抖音视频下载器 | `F:\Craft\抖音视频下载器` | 抖音视频下载器（逆向） | Python + tkinter + Playwright | 已交付，维护期（2026-09-20 修正路径：原登记 `D:\Desktop\Craft\抖音视频下载器_reversed` 已过时） |
 | DeepTutor | `D:\Desktop\downloads\DeepTutor\DeepTutor-main` | DeepTutor（agent-native 学习伴侣，fork HKUDS/DeepTutor + 本地 Tauri 桌面壳） | Python FastAPI + Next.js 静态导出 + Tauri/Rust + PyInstaller | 持续迭代（文档体系完整档 2026-09-05） |
 | deepseek-harness | `D:\Deepseek harness` | DeepSeek Harness（dsh 配置/插件/tools 仓库，hy-memory 记忆引擎接入） | Node.js cordis 插件 + Python 工具脚本 + PowerShell 运维 | 持续迭代（2026-10-24 技术债消费批次完成） |
+| liikesim-rs | `D:\Desktop\ai-course\liikesim-rs` | LiikeSim 微观交通仿真的头部 Rust 重写（复刻 socket 协议，作为 RL 训练环境） | Rust（edition 2024，quick-xml/serde）+ Python 诊断工具链 | 5/8 验收；T-001 批次完成（2026-11-26/27），瓶颈定位到合流间隙判定 |
 | （夭折） | `D:\Desktop\Craft\6a742fdf7e0125eccfa9b7fd` | Auto-reply（微信自动化） | Python 图像识别 | 夭折，残留未清理 |
 
 ## 命名史
@@ -48,5 +49,6 @@ date: 2026-08-06
 - [[项目/ctrl 脚本管理器/persona|ctrl 脚本管理器]]
 - [[项目/代订场/persona|代订场]]
 - [[项目/抖音视频下载器/persona|抖音视频下载器]]
+- [[项目/liikesim-rs/persona|liikesim-rs]]
 
 > 新项目立项时在本表加一行（正式名/目录/技术栈），project 字段从本表取值。
