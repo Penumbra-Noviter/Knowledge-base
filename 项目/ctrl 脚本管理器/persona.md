@@ -79,8 +79,24 @@ status: active
 - **审核子智能体连续 2 次空返回 = 主会话直做**（本批波 1 增量审核与期末四轴均命中）：只读审计任务可脚本化直做（shared-file diff 零改 / grep 残留 / 点名锚 / 边界测试），不需第三次派发。
 - **TECH_DEBT 表格批注必须在单元格内**：行尾 `|` 之后追加文本会破坏列数（pool_cleanup_check 报「表格格式异常」）——批注并入状态单元格后再补行尾 `|`。
 
+## 稳定模式（td205-consume 批次，2026-12-01）
+
+- **PS 字符串「集合成员」必须用序数比较**：`-contains` / `-eq` / `-ccontains` 全走文化敏感 collation，忽略零权重字符（U+00AD / U+200D / U+FEFF / NUL 等）→ `'fal<SHY>se'` 会命中 `'false'`。精确成员判定用 `[string]::Equals($a, $b, [StringComparison]::OrdinalIgnoreCase)` 逐成员（实测四种方式：`-contains`/`-ccontains` 各 6/6 误判、`Ordinal`/`OrdinalIgnoreCase` 各 0；但 `Ordinal` 大小写敏感会破「大小写不敏感」契约）。同类残留：`risk` 侧仍是 `-notcontains`（TD-208）。
+- **契约锚按「变体维度」取样，不按「举例编号」**：契约写「词表外**一切**形态一律判真」时，探针不能只放纯 ASCII 拼写变体——不可见字符是同一契约的另一维，零覆盖等于契约只锚了一半。本期 8 锚 + 5 变异全绿仍漏掉 15 格 fail-open。
+- **变异实验须覆盖新增的每一维**：只在旧维度施加变异，只能证明旧锚有灵敏度。
+- **「我跑了哪几条」也要证据**：变异记录用 `{id, mutation, ran:[...], verdicts:{...}}` 机器可读结构，结论从 `ran × verdicts` 机械派生；文档每个数字都要能指回一次运行的原始输出（本期 M5「8 条锚全绿」实为从未跑过的推断；比率「6/10」是分子分母基数混用）。
+- **PS1 单行注释订正走主会话字节级直做**，不派子智能体：有界任务（单串替换 + BOM 守卫 + 裸 LF 复核），比重派一轮上下文更可靠。
+
+## 稳定模式（td204-consume 批次，2026-11-30）
+
+- **PS 5.1 白名单 fail-closed 三陷阱**（ADR-031/T-199 实证）：① `@($null)` 是 **Count=1 且元素为 `$null`** 的数组（只有 `@()` 才 Count=0）→ 必须先滤 `$null` 元素再判空；② **禁止**对整数组做 `[string]` 强转（`[string]@('low','high')` → `'low high'` 折叠 → 判否 → 安全侧倒退），**逐元素**取字符串再 `.Trim()` 是必要手段；③ `-notcontains` / `-contains` 大小写不敏感（与基线 `-eq` 一致），`'Low'`/`'MEDIUM'` 仍放行。
+- **行为反推锚取代抄副本**（F7 伪断言教训）：把放行面写成测试文件内常量 `_PREDICATE_SAFE_LEVELS`、只比对两份自抄副本 → 改真白名单永不红。必须经 AST 接缝**实跑谓词**、用探针反推放行集合（`_predicate_allowed_levels` → 上提为共享 `_predicate_verdicts`，t199/t205 共用）。
+- **变异必须改被测对象**（PS1），不是测试里抄的副本——改副本当然会红，证明不了任何事。
+- **`core.autocrlf=true` 仓里禁止用 SHA 比对判文件是否被污染**：git 存 LF / 工作区 CRLF，必然差 N 字节。正确判据 = `git status --porcelain <file>` 为空 + `git diff --numstat <file>` 零行。
+
 ## 变更记录
 
+- 2026-12-01（td205-consume 批次，project-kickoff 全自动档）：TD-205 消费（T-200）= `agreeRequired` 真值域 + 同票修 F2 fail-open 回归（新发现）；两轮修复（F1 collation Critical + S1–S6）；1399 passed / 99.09%；新经验 2 条（契约锚按维度取样 / 证据「跑过」须可追溯）；新债 TD-208（`risk` 侧同类 collation，既有缺陷）
 - 2026-11-19（icc-mntr-filter 批次，project-kickoff 全自动档）：cov 口径经验从「GUI 特例」升级为「src-layout 通用形态」（T-195 实证 `--cov=src/...` 在非 GUI 模块同样假失败）；新经验《src-layout下coverage路径口径失效须用模块名》
 - 2026-10-24（arch-review-20261024 批次，/improve-codebase-architecture → 5 候选落地）：C2 提权判定归位 / C1 删 build_cli_tokens 转发（环消除）/ C3 DWM 量化收归 binding / C4 DisplayPage 动作族收口 A 层 / C5 cli HOLD_OPEN helper；4 工单（T-130~133）+ 收尾票；全量 1229→1227 passed / 99.08%；四轴直做通过（0 阻断）；Neat 清场 4 分支 + 4 worktree + scratch
   - 本批最有价值发现：**架构评审的「复核关闭前提」会随代码演进失效**——C1 的 TD-66/78 关闭理由（「runner 与 GUI 双入口共用 build_cli_tokens」）因 T-061/T-067 后消费面已变而过期；C4 的 TD-62 关闭前提（状态模型在页面）被 ADR-025 抽走。走查时对「第 2 次建议」必须核对关闭前提是否仍成立，否则会重复关闭真实摩擦
