@@ -27,6 +27,7 @@ status: active
 - 参数透传映射放 meta（ADR-007）：CLI 小写连字符 `--scan` → 脚本 `-Scan`（meta `flag` 字段）；`--` 开头值构造源头拒绝（无法跨提权边界保真）
 - 输出双模式（ADR-005）：CLI 当前终端 / 托盘新窗口（cmd /c start）
 - 数据文件（registry.json / plugins/）是运行时资产：测试一律 monkeypatch 到 tmp，绝不读写真实文件
+- **交付后复核（kickoff 收尾清单第 4 项）本项目一律不做**（2026-12-07 用户明确豁免，非「这批忘了」）：不写 TO-TICKETS 预期/验收断言行、不做「一周后三问回访」、不在 DEV_LOG 补结论行。其余收尾项（工单归档、persona、知识库蒸馏、汇报含承重改动、文档膨胀自查）照旧。
 
 ## 稳定模式
 
@@ -135,6 +136,18 @@ status: active
 - **DisplayPage 状态刷新归属**（TD-179 消费）：变更路径补显式 `_update_status()`（gamma 拖动/还原对齐 DWM 成功路径）；`_run_dwm_action` 失败详情经结构化异常传递、**不拿 QLabel 当消息总线**（removeprefix 文本回读是反模式）；gamma/DWM 回滚收敛共享 `_rollback_to_prev` helper（恰 1 def 2 消费，S4 源码锚）；`sync_ui_from_applied` 全仓零生产调用的陈旧死代码删除——「外部同步」真路径是 `refresh()`/`refresh_display_page()`。
 - **display 双表交叉不变式**（TD-182 消费）：`display_schema.py` DISPLAY_PARAMETERS 13 名 vs `display.py` `_ACTIONS` 11 动作 params 平铺——各有自洽锚但零交叉断言是盲区；交叉不变式测试（双向 + Falsify 诊断含具体参数名）守护，只加一侧即报警（schema 多出→CLI「没有指定动作」；_ACTIONS 多出→提权重启静默丢参）。
 - **完成通知 ≠ 完成事实，以磁盘为准**（T-141 网关超时中断实证）：Implement/审核子智能体汇报前断连（「等待上游恢复超时」）≠ 失败——先查 worktree commit + 证据文件 + 全量跑；工作已完成仅未汇报 → 主会话磁盘核验 + 复核后不重开（重开仅为汇报仪式）、直接按完成走。这是「子代理证据落盘必须磁盘核验」的完成侧变体。
+
+## 稳定模式（adr035-batch4 批次，2026-12-07）
+
+- **覆盖面扩展的判据不是「加路径」，是「先算命中率」**：一次真机清理 8.99 GB 复盘发现 clean_cache 现有配置命中 **0 字节**（`D:\tmp` 被 3 天门槛挡、`%LOCALAPPDATA%\Temp` 被 config 顶掉、更新包/Cargo/回收站无通道、`Write-Outliers` 只排已登记条目）。四类缺口对应四个不同机制（双源登记 / 签名谓词 / 新 systemTask / 只读发现），**加一条 directories 一行都解决不了**。以后提「扩大清理面」先做这张命中率表。
+- **签名谓词 fail-closed 三纪律**（ADR-035 D2）：`fileProduct` 读不到版本资源即不命中（宁漏勿误）；声明签名但未声明年龄时**绝不退化为全清**（只删签名命中）；命中即**连壳删**（`Remove-Tree` 是留壳原语，复用会留下认不出的空壳，见经验《复用删除原语前先问它留不留壳》）。
+- **测试夹具别落在被测扫描根里**：`tmp_path` 落到 `D:\tmp\pytest-of-Administrator`（2.5 GB / 35 junction）把 scan 基线从 30 秒抬到 114 秒，一度被误判为新代码代价。性能回归先量被测数据（见经验《性能回归先查被测环境是否被自己搞脏》）。
+- **机械锚与新代码真冲突时改锚 + 写明理由，不静默放宽**：`t209` 的 `.ToLowerInvariant(` 全文件计数 2→4（新增两处路径键归一），断言文案里逐条标注四个来源；发现通道断言原「整段 stdout 不含已登记路径」改为只查 `[发现]` 之后（Top-N 会合法列出）。
+- **本运行环境无 Agent 工具**：kickoff 的 Grilling / plan-tickets / Implement / code-review / Neat 全降级主会话直做——串行还有硬理由（三票共享同一 PS1 与同一测试文件）。裁剪只裁机制开销，验证一项不减。
+
+## 变更记录（adr035-batch4）
+
+- 2026-12-07（adr035-batch4 批次，project-kickoff 全自动档标准档）：ADR-035 落地三票（T-1 配置面 21 directories / 3 systemTasks、T-2 `residueSignature` 五条件 + `Remove-ResidueTree`、T-3 `-Discover` 只读发现 + 盘面对账），4 commit；插件全量 190 收集 / 189 passed + 1 skipped，全量 1444 passed + 1 skipped / 98.62%；真机 `-Scan` 29.7 秒、签名命中 173.71 MB、`-Discover D:\tmp` 41.3 秒；新债 TD-220~223；新经验 2 条（性能回归先查环境 / 复用删除原语先问留不留壳）；**同日用户明确本项目豁免「交付后复核」**（从「这批撤掉」升级为固定约束，已记入固定约束节）
 
 ## 变更记录（续）
 
