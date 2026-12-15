@@ -57,3 +57,13 @@ agents_md_feedback: 印证「对抗性自检（证伪取向）」——重放后
 
 - [[集成插件静默跳过等于从未生效]]
 - [[依赖活服务的自检须排在服务重启之后]]
+- [[插件 engines.dsh 是硬闸门，升级后先跑 dump-config 读 stderr]]
+
+## 追加证据：2026-12-13（vendored 补丁，0.6.34 → 0.6.37）
+
+形态从"宿主核心文件改写"换成"vendored 包 + `git apply` 补丁"，破坏面完全一样：
+
+- **上游给函数加参数**是最常见的一种锚点漂移：`appendPatchFragment(filePath, fragment, backupCount)` → `(filePath, fragment, backupCount, hooks)`。补丁只改函数体、不含签名行时，`git apply` 报 `patch failed: lib/index.js:1960`，**整个 patch 被原子拒绝**（连能应用的其他文件也不落）。
+- 判据：`git apply --check -v` 会逐文件给出成功/失败与**行号偏移**；同一补丁里 client 文件 6 个 hunk 偏移 11/54 行仍成功，只有签名变了的那个文件失败——说明不是"版本全不兼容"，而是单点结构变化。
+- 修法：把补丁按**新结构重写而不是硬凑上下文**——新版本提供了 `hooks.beforeAppend` 钩子，就把"追加前剥离旧片段"的逻辑挂进钩子点；helper 函数整体前插，不动原有 JSDoc 上下文。重写后补丁行数可与原补丁同量级（189 行 / 8 hunk），不代表要缩水。
+- 收尾：补丁重写后仍走原发布脚本（下载 → check → apply → 验 marker/语法 → 原子替换），不手工拷文件；并在脚本的 COPY 白名单里补上新版本新增的静态资源（本次 `icon.svg`，否则插件页报 `ENOENT ... icon.svg`）。

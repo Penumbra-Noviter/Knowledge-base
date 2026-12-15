@@ -76,3 +76,12 @@ rc.3 把该功能**合并进了主入口**——`lib/index.js` 自己 `registerL
 - [[直接改写宿主的补丁插件在 minor 升级会锚点漂移]]
 - [[集成插件静默跳过等于从未生效]]
 - [[配置修复的机制归因须以注入面声明为准]]
+- [[插件 engines.dsh 是硬闸门，升级后先跑 dump-config 读 stderr]]
+
+## 追加证据：2026-12-13（0.2.2-rc.3 → 0.3.0-rc.1）
+
+核心不只删 `exports` 子路径，**也会删服务方法**，症状形态与本条同构（不报错、UI 文案无关）：
+
+- `ctx.tools.schemas()` 在 0.3.0 被改为 `getAll(scope)` / `get(name, scope)` / `names(scope)`。调用方（第三方插件）在**加载时没事**，调用时才炸；前端只显示一句「暂时无法读取 MCP 状态」，服务端日志无 error、console 无 error。
+- **真错误只在网络层 response body**：`POST /api/mcpPanel/status` 返回 HTTP 200，body 为 `{"ok":false,"error":{"code":"gateway/internal","message":"this.ctx.tools.schemas is not a function"}}`。
+- 判据升级为三条：① 子路径 `exports`；② 被调用的服务方法是否还在（`grep` 服务类的 lib 实现）；③ **前端报"读取失败"先看 network 的 200 响应体**，不要停在 console 与日志。
